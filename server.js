@@ -9,6 +9,7 @@ const MONGO_URI = process.env.MONGO_URI;
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const IS_VERCEL = process.env.VERCEL === "1";
 const isDatabaseUp = () => mongoose.connection.readyState === 1;
+let databaseConnectionPromise = null;
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
@@ -24,9 +25,28 @@ const contactMessageSchema = new mongoose.Schema(
 
 const ContactMessage = mongoose.model("ContactMessage", contactMessageSchema);
 
+async function connectToDatabase() {
+  if (!MONGO_URI) return false;
+  if (isDatabaseUp()) return true;
+
+  if (!databaseConnectionPromise) {
+    databaseConnectionPromise = mongoose
+      .connect(MONGO_URI)
+      .then(() => true)
+      .catch((error) => {
+        databaseConnectionPromise = null;
+        throw error;
+      });
+  }
+
+  await databaseConnectionPromise;
+  return isDatabaseUp();
+}
+
 app.post("/api/contact", async (req, res) => {
   try {
-    if (!isDatabaseUp()) {
+    const connected = await connectToDatabase();
+    if (!connected) {
       return res.status(503).json({ error: "Database unavailable. Please try again later." });
     }
 
@@ -54,7 +74,8 @@ app.post("/api/contact", async (req, res) => {
 
 app.get("/api/admin/messages", async (req, res) => {
   try {
-    if (!isDatabaseUp()) {
+    const connected = await connectToDatabase();
+    if (!connected) {
       return res.status(503).json({ error: "Database unavailable. Please try again later." });
     }
 
@@ -83,7 +104,7 @@ async function start() {
     console.warn("MONGO_URI is missing in .env. Running in limited mode without database.");
   } else {
     try {
-      await mongoose.connect(MONGO_URI);
+      await connectToDatabase();
       console.log("Connected to MongoDB");
     } catch (error) {
       console.warn(`MongoDB connection failed. Running in limited mode: ${error.message}`);
