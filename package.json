@@ -1,0 +1,15 @@
+{
+  "name": "kv-dwarka-school-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "School website with MongoDB-backed contact form",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "mongoose": "^8.19.1"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard | KV Sector-5 Dwarka</title>
+    <meta name="description" content="Admin dashboard for contact form messages." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">KV</div>
+          <div class="brand-text">
+            <div class="brand-title">KV Sector-5 Dwarka Admin</div>
+            <div class="brand-subtitle">Contact Messages</div>
+          </div>
+        </div>
+        <nav class="site-nav" aria-label="Admin navigation">
+          <a href="./index.html">Back to website</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="section-head">
+          <h1>Admin Dashboard</h1>
+          <p>View submitted contact messages from MongoDB.</p>
+        </div>
+
+        <section class="card admin-login">
+          <h2 class="card-title">Authenticate</h2>
+          <form id="adminLoginForm" class="form">
+            <label>
+              <span>Admin key</span>
+              <input
+                id="adminKeyInput"
+                name="adminKey"
+                type="password"
+                placeholder="Enter ADMIN_KEY from .env"
+                required
+              />
+            </label>
+            <div class="admin-actions">
+              <button type="submit" class="btn primary">Load messages</button>
+              <button type="button" id="refreshBtn" class="btn">Refresh</button>
+              <button type="button" id="logoutBtn" class="btn">Clear key</button>
+            </div>
+            <p id="adminStatus" class="muted tiny">Enter key to continue.</p>
+          </form>
+        </section>
+
+        <section class="card admin-table-wrap">
+          <div class="admin-table-head">
+            <h2 class="card-title">Submissions</h2>
+            <p class="muted tiny">Newest first</p>
+          </div>
+          <div class="admin-table-container">
+            <table class="admin-table" id="messagesTable">
+              <thead>
+                <tr>
+                  <th>Submitted</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="messagesTableBody">
+                <tr>
+                  <td colspan="4" class="muted">No messages loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./admin.js"></script>
+  </body>
+</html>
