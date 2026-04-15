@@ -7,6 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
+const IS_VERCEL = process.env.VERCEL === "1";
 const isDatabaseUp = () => mongoose.connection.readyState === 1;
 
 app.use(express.json());
@@ -88,13 +89,19 @@ async function start() {
       console.warn(`MongoDB connection failed. Running in limited mode: ${error.message}`);
     }
   }
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+  if (!IS_VERCEL) {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  }
 }
 
 start().catch((error) => {
   console.error("Unexpected startup failure:", error.message);
-  process.exit(1);
+  if (!IS_VERCEL) {
+    process.exit(1);
+  }
 });
+
+module.exports = app;
 
